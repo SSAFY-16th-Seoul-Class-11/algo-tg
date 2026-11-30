@@ -58,11 +58,11 @@
 
 <!-- 이 제목과 문제 링크를 수정해 `main` 브랜치에 push하면 `problem_solve/` 하위에 폴더 자동 생성 -->
 
-### 📝💯 20주차 문제
+### 📝💯 21주차 문제
 <!-- 이 부분만 수정 -->
-[블랙홀과 소행성](https://acmicpc.net/problem/29755)     
-[투스타 춘배](https://acmicpc.net/problem/30414)     
-[수익](https://acmicpc.net/problem/4097)    
+[Gold5] [16987. 계란으로 계란치기](https://acmicpc.net/problem/16987)
+[Gold3] [소문난 칠공주](https://acmicpc.net/problem/1941)  
+[Gold1] [18809. Gaaaaaaaaaarden](https://acmicpc.net/problem/18809)   
 <!-- 이 부분만 수정 -->
 <br />
 
