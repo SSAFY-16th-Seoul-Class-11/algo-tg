@@ -93,7 +93,8 @@
 
 ## 🗃️참고 자료
 
-[문제 등록 / 자동화 가이드](guide.md)  
+[문제 출제 가이드](https://github.com/SSAFY-16th-Seoul-Class-11/algo-tg/issues/152#issue-6686218116)    
+[자동화 가이드](guide.md)    
 [Java 코테를 위한 문법들](https://app.notion.com/p/Java-3ac8266725fc801c8d82e984b35b9afa?source=copy_link)  
 [STS 단축키](https://app.notion.com/p/STS-hotkey-3a68266725fc8016a825d1ac32320086?source=copy_link)  
 
