@@ -60,9 +60,9 @@
 
 ### 📝💯 21주차 문제
 <!-- 이 부분만 수정 -->
-[계란으로 계란치기](https://acmicpc.net/problem/16987)  
-[소문난 칠공주](https://acmicpc.net/problem/1941)  
-[Gaaaaaaaaaarden](https://acmicpc.net/problem/18809)   
+[곱셈](https://acmicpc.net/problem/1629)  
+[체스판 다시 칠하기 2](https://acmicpc.net/problem/25682)  
+[동전 분배](https://acmicpc.net/problem/1943)   
 <!-- 이 부분만 수정 -->
 <br />
 
