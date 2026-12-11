@@ -1,70 +1,71 @@
 /*
 문제 정의
 
-N x M 크기의 보드에서 K x K 크기의 부분 보드 하나를 잘라
-정상적인 체스판으로 만들려고 합니다.
+N종류의 동전이 있고 각 동전은 금액과 개수가 정해져 있습니다.
 
-체스판의 색칠 방법은 정확히 두 가지입니다.
+모든 동전을 두 사람에게 나누어 주되 두 사람이 받는 총 금액이 정확히 같아야 합니다.
+따라서 전체 동전 금액의 합을 total이라고 하면 한 사람이 정확히 total / 2만큼의 동전을 가져갈 수 있는지를 확인하면 됩니다.
 
-1. 왼쪽 위가 W인 경우
-   W B W B ...
-   B W B W ...
-   W B W B ...
-
-2. 왼쪽 위가 B인 경우
-   B W B W ...
-   W B W B ...
-   B W B W ...
-
-모든 K x K 부분 보드 중 다시 칠해야 하는 칸의 최소 개수를 구해야 합니다.
-N, M <= 2000이므로 모든 K x K 부분 보드를 확인하면서 각 영역의 K^2개 칸을 직접 비교하면
-
-O(N * M * K^2)까지 증가할 수 있어 너무 느립니다.
-따라서 2차원 누적합을 사용합니다.
+전체 금액이 홀수라면 애초에 정확히 절반으로 나눌 수 없으므로 정답은 바로 0입니다.
+입력은 정확히 3개의 테스트 케이스가 주어집니다.
 */
 
 
 /*
 접근 방법
 
-먼저 전체 보드에 대해 하나의 기준 체스판을 정합니다.
-0-based 좌표 (r, c)에 대해 (r + c)가 짝수 -> W, (r + c)가 홀수 -> B가 되어야 한다고 가정합니다.
-각 칸이 이 기준 체스판과 다르면 1, 같으면 0이라고 생각합니다.
+이 문제는 "개수가 제한된 동전으로 특정 금액을 만들 수 있는가?"를 묻는
+Bounded Knapsack 문제입니다.
 
-예를 들어 실제 보드가
-B B W
-B W B
-W B W
-라고 하겠습니다.
+단순한 방법으로는 동전 금액 = 10 개수 = 10000
+이라면 10원짜리 동전을 10000개의 0/1 아이템으로 펼쳐서
+DP를 수행할 수 있습니다.
 
-기준 체스판은
-W B W
-B W B
-W B W
-이므로 다른 칸을 표시하면
+하지만 이런 방식은 동전 개수가 많아질수록 비효율적입니다.
+따라서 다음과 같이 DP를 정의합니다.
 
-1 0 0
-0 0 0
-0 0 0
-이 됩니다.
+dp[money]
+현재 동전 종류까지 사용해서 money를 만들 수 없다면 -1
+현재 동전 종류까지 사용해서 money를 만들 수 있다면 현재 종류의 동전을 앞으로 몇 개 더 사용할 수 있는지를 저장합니다.
 
-이 값들의 2차원 누적합을 구합니다.
+예를 들어 현재 처리하는 동전이 금액 10원, 개수 3개라고 하겠습니다.
+이전 동전들만 사용해서 20원을 만들 수 있었다면
+dp[20] = 3으로 설정합니다.
 
-prefix[r][c]를 (1, 1)부터 (r, c)까지의 기준 체스판과 다른 칸의 개수라고 정의합니다.
-그러면 임의의 K x K 영역에서 기준 체스판과 다른 칸의 개수를 O(1)에 구할 수 있습니다.
+즉, 20원은 이미 만들 수 있고 10원짜리 동전을 아직 3개 모두 사용할 수 있다는 의미입니다.
 
-만약 해당 영역에서 기준 체스판과 다른 칸이 mismatch개라면
-기준 체스판으로 만들기 위해서는 mismatch개를 다시 칠해야 합니다.
+이제 30원을 확인할 때 dp[20] > 0이므로 10원짜리 동전을 하나 사용해서 30원을 만들 수 있습니다.
+dp[30] = dp[20] - 1 = 2가 됩니다.
 
-그런데 체스판은 반대 색으로 시작하는 경우도 가능합니다.
-기준 체스판과 완전히 반대되는 색이므로 기준과 같은 칸은 반대 체스판에서는 틀린 칸이 됩니다.
+각 동전 종류마다 money를 0부터 target까지 증가시키면서 확인합니다.
 
-따라서 반대 체스판으로 만들기 위해 필요한 칸의 수는 K * K - mismatch입니다.
+1. dp[money] >= 0
 
-결국 각 K x K 영역에서는min( mismatch, K * K - mismatch)를 계산하면 됩니다.
+현재 동전을 사용하지 않아도 이전 종류의 동전들만으로
+money를 만들 수 있었다는 의미입니다.
+따라서 현재 동전은 아직 하나도 사용하지 않았으므로
+dp[money] = 현재 동전 개수
 
-여기서 중요한 점은 잘라낸 K x K 영역의 왼쪽 위 위치가 전체 보드에서 홀수/짝수 어디에 있든 상관없다는 것입니다.
-우리는 전체 보드를 기준으로 하나의 체스 패턴을 정했고, 그 반대 패턴까지 함께 비교하기 때문에 항상 가능한 두 종류의 체스판을 모두 검사하게 됩니다.
+
+2. money < coin
+
+현재 동전을 추가해서 money를 만들 수 없습니다.
+dp[money] = -1
+
+3. dp[money - coin] <= 0
+
+money - coin을 만들 수 없거나,
+만들 수 있어도 현재 동전을 모두 사용한 상태입니다.
+따라서 현재 동전을 하나 더 사용할 수 없습니다.
+dp[money] = -1
+
+4. 그 외
+
+money - coin을 만들 수 있고 현재 동전도 하나 이상 남아 있습니다.
+따라서 현재 동전을 하나 사용해서 money를 만들 수 있습니다.
+dp[money] = dp[money - coin] - 1
+
+모든 동전을 처리한 뒤 dp[target] >= 0이면 절반의 금액을 만들 수 있으므로 정답은 1입니다.
 */
 
 
@@ -76,104 +77,126 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
-
     public static void main(String[] args) throws Exception {
-
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        StringTokenizer st = new StringTokenizer(br.readLine());
-
-        int N = Integer.parseInt(st.nextToken());
-        int M = Integer.parseInt(st.nextToken());
-        int K = Integer.parseInt(st.nextToken());
+        StringBuilder sb = new StringBuilder();
 
         /*
-        prefix[r][c]
-        (1, 1)부터 (r, c)까지 기준 체스판과 색이 다른 칸의 개수입니다.
-        누적합 계산을 편하게 하기 위해 크기를 (N + 1) x (M + 1)로 만듭니다.
+        문제에서 테스트 케이스는 정확히 3개가 주어집니다.
         */
-        int[][] prefix = new int[N + 1][M + 1];
+        for (int tc = 0; tc < 3; tc++) {
 
-        /*
-        전체 보드를 입력받으면서 바로 누적합을 계산합니다.
-        기준 패턴은 0-based 기준
-        (r + c)가 짝수 -> W
-        (r + c)가 홀수 -> B
-        */
-        for (int r = 1; r <= N; r++) {
+            int N = Integer.parseInt(br.readLine());
 
-            String row = br.readLine();
+            int[] coin = new int[N];
+            int[] count = new int[N];
 
-            for (int c = 1; c <= M; c++) {
+            int total = 0;
 
+            /*
+            동전의 금액과 개수를 입력받으면서 전체 금액도 계산합니다.
+            */
+            for (int i = 0; i < N; i++) {
+
+                StringTokenizer st = new StringTokenizer(br.readLine());
+
+                coin[i] = Integer.parseInt(st.nextToken());
+                count[i] = Integer.parseInt(st.nextToken());
+
+                total += coin[i] * count[i];
+            }
+
+            /*
+            전체 금액이 홀수이면 정확히 절반으로 나눌 수 없습니다.
+            */
+            if (total % 2 == 1) {
+                sb.append(0).append('\n');
+                continue;
+            }
+
+            int target = total / 2;
+            /*
+            dp[money]
+            -1 : 현재까지의 동전으로 money를 만들 수 없음
+
+            0 이상 :
+            money를 만들 수 있으며, 현재 처리 중인 동전을 앞으로 dp[money]개 더 사용할 수 있음
+            */
+            int[] dp = new int[target + 1];
+            Arrays.fill(dp, -1);
+
+            /*
+            0원은 아무 동전도 사용하지 않으면 항상 만들 수 있습니다.
+            */
+            dp[0] = 0;
+
+            /*
+            동전 종류를 하나씩 처리합니다.
+            */
+            for (int i = 0; i < N; i++) {
+                int value = coin[i];
+                int amount = count[i];
                 /*
-                실제 배열에서는 r, c가 1-based입니다.
+                금액을 작은 값부터 증가시키면서 확인합니다.
 
-                (r + c)가 짝수일 때 W라고 두어도
-                전체적으로 동일한 체스 패턴이 됩니다.
-
-                예)
-                (1, 1) -> 2 -> 짝수 -> W
-                (1, 2) -> 3 -> 홀수 -> B
+                같은 종류의 동전을 여러 개 사용할 수 있기 때문에
+                오름차순으로 진행해야 합니다.
                 */
-                char expected;
+                for (int money = 0; money <= target; money++) {
+                    /*
+                    이전 동전 종류들만으로 이미 money를 만들 수 있었다면
+                    현재 동전은 아직 하나도 사용하지 않은 상태입니다.
 
-                if ((r + c) % 2 == 0) {
-                    expected = 'W';
-                } else {
-                    expected = 'B';
+                    따라서 현재 동전을 amount개 모두 사용할 수 있습니다.
+                    */
+                    if (dp[money] >= 0) {
+                        dp[money] = amount;
+                    }
+
+                    /*
+                    현재 동전의 금액보다 money가 작다면
+                    현재 동전을 이용해서 새롭게 만들 수 없습니다.
+                    */
+                    else if (money < value) {
+                        dp[money] = -1;
+                    }
+
+                    /*
+                    money - value를 만들 수 없거나,
+                    만들 수 있어도 현재 동전을 모두 사용한 상태라면
+                    money를 만들 수 없습니다.
+                    */
+                    else if (dp[money - value] <= 0) {
+                        dp[money] = -1;
+                    }
+                    /*
+                    money - value를 만들 수 있고
+                    현재 동전이 하나 이상 남아 있다면
+
+                    현재 동전을 하나 사용해서 money를 만들 수 있습니다.
+                    */
+                    else {
+                        dp[money] = dp[money - value] - 1;
+                    }
                 }
-
                 /*
-                현재 칸이 기준 체스판과 다르면 1, 같으면 0입니다.
+                target을 이미 만들 수 있다면
+                이후 동전을 확인하지 않아도 됩니다.
                 */
-                int mismatch = 0;
-
-                if (row.charAt(c - 1) != expected) {
-                    mismatch = 1;
+                if (dp[target] >= 0) {
+                    break;
                 }
-
-                /*
-                2차원 누적합
-
-                왼쪽 영역 + 위쪽 영역 - 두 영역에서 중복된 왼쪽 위 영역 + 현재 값
-                */
-                prefix[r][c] = prefix[r - 1][c] + prefix[r][c - 1] - prefix[r - 1][c - 1] + mismatch;
+            }
+            /*
+            target을 만들 수 있다면 정확히 반으로 나눌 수 있습니다.
+            */
+            if (dp[target] >= 0) {
+                sb.append(1).append('\n');
+            } else {
+                sb.append(0).append('\n');
             }
         }
-
-        int answer = Integer.MAX_VALUE;
-        int total = K * K;
-
-        /*
-        K x K 부분 보드의 오른쪽 아래 좌표를 (r, c)라고 생각합니다.
-        그러면 왼쪽 위 좌표는 (r - K + 1, c - K + 1)입니다.
-        */
-        for (int r = K; r <= N; r++) {
-            for (int c = K; c <= M; c++) {
-                /*
-                K x K 영역에서 기준 체스판과 다른 칸의 개수입니다.
-                영역: row : r-K+1 ~ r, col : c-K+1 ~ c
-                */
-                int mismatch = prefix[r][c] - prefix[r - K][c] - prefix[r][c - K] + prefix[r - K][c - K];
-                /*
-                첫 번째 체스판으로 만들기 mismatch
-                */
-                int first = mismatch;
-
-                /*
-                완전히 반대되는 두 번째 체스판으로 만들기
-                전체 K^2개 중 첫 번째 패턴에서 맞았던 칸을 이번에는 다시 칠해야 합니다.
-                따라서 K^2 - mismatch입니다.
-                */
-                int second = total - mismatch;
-
-                /*
-                두 체스판 중 더 적게 다시 칠하는 경우를 선택합니다.
-                */
-                answer = Math.min(answer, Math.min(first, second));
-            }
-        }
-        System.out.println(answer);
+        System.out.print(sb);
     }
 }
 
@@ -181,28 +204,26 @@ public class Main {
 /*
 시간복잡도
 
-N x M개의 모든 칸을 한 번씩 확인하면서
-2차원 누적합을 만듭니다.
-O(N * M)
+전체 금액의 합은 최대 100,000원입니다.
 
-가능한 K x K 부분 보드의 개수는 (N - K + 1) * (M - K + 1)이고 각 영역의 합은 누적합으로 O(1)에 구합니다.
-따라서 이 과정도 O(N * M)입니다.
-전체 시간복잡도는 O(N * M)입니다.
+목표 금액은 최대 100,000 / 2 = 50,000입니다.
+
+동전 종류의 개수는 최대 100개입니다.
+각 동전 종류마다 0부터 target까지 한 번씩 확인하므로 O(N * target)입니다.
 
 공간복잡도
 
-(N + 1) x (M + 1) 크기의 누적합 배열을 사용합니다.
-따라서 공간복잡도는 O(N * M)입니다.
+target + 1 크기의 DP 배열을 사용합니다.
+따라서 공간복잡도는 O(target)입니다.
 
 핵심 정리
 
-1. 체스판은 W로 시작하는 경우와 B로 시작하는 경우 두 가지뿐입니다.
-2. 전체 보드에 하나의 기준 체스 패턴을 정합니다.
-3. 각 칸이 기준 패턴과 다르면 1, 같으면 0으로 생각합니다.
-4. 이 값으로 2차원 누적합을 만듭니다.
-5. 임의의 K x K 영역의 mismatch 개수를 O(1)에 구합니다.
-6. 기준 체스판으로 만드는 비용은 mismatch입니다.
-7. 반대 체스판으로 만드는 비용은 K*K - mismatch입니다.
-8. 두 값 중 작은 값을 모든 K x K 영역에 대해 비교합니다.
-9. 전체 시간복잡도는 O(N * M)입니다.
+1. 두 사람이 같은 금액을 가져야 하므로 전체 금액의 절반을 만들 수 있는지 확인합니다.
+2. 전체 금액이 홀수라면 바로 0입니다.
+3. 동전마다 개수가 제한되어 있으므로 Bounded Knapsack 문제입니다.
+4. 동전을 하나씩 펼치지 않고 dp[money]에 현재 종류의 동전을 몇 개 더 사용할 수 있는지를 저장합니다.
+5. dp[money] >= 0이면 money를 만들 수 있다는 의미입니다.
+6. 이전 동전들만으로 money를 만들 수 있었다면 현재 동전의 사용 가능 개수를 count개로 초기화합니다.
+7. money - coin에서 현재 동전이 하나 이상 남아 있다면 현재 동전을 하나 더 사용해 money를 만들 수 있습니다.
+8. 시간복잡도는 O(N * target)이고 target은 최대 50,000입니다.
 */
