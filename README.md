@@ -60,9 +60,9 @@
 
 ### 📝💯 23주차 문제
 <!-- 이 부분만 수정 -->
-[Good Bye, 별 찍기!](https://acmicpc.net/problem/35506)  
-[Good Bye, 설탕 배달!](https://acmicpc.net/problem/35507)  
-[Good Bye, 토마토!](https://acmicpc.net/problem/35508)   
+[탑](https://acmicpc.net/problem/2493)  
+[카드 정렬하기](https://acmicpc.net/problem/1715)  
+[게임 개발](https://acmicpc.net/problem/1516)  
 <!-- 이 부분만 수정 -->
 <br />
 
